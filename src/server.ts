@@ -18,3 +18,17 @@ async function main() {
 main();
 
 // handleError:
+process.on('unhandledRejection', () => {
+  console.log('UnhandledPromiseRejection is deprecated,shutting down....');
+  if (server) {
+    server.close(() => {
+      process.exit(1);
+    });
+  }
+  process.exit(1);
+});
+
+process.on('uncaughtException', () => {
+  console.log('Uncaught Exception, shutting down....');
+  process.exit(1);
+});
