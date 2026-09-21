@@ -12,6 +12,19 @@ const createUserIntoDB = async (payload: IUser) => {
   return result;
 };
 
+const updateUserIntoDB = async (id: string, payload: Partial<IUser>) => {
+  const isExists = await User.findById(id);
+  if (!isExists) {
+    throw new AppError(status.NOT_FOUND, 'User not found');
+  }
+  const result = await User.findOneAndUpdate({ _id: id }, payload, {
+    new: true,
+    runValidators: true,
+  });
+  return result;
+};
+
 export const userService = {
   createUserIntoDB,
+  updateUserIntoDB,
 };
