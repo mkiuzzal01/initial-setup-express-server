@@ -176,9 +176,92 @@ const changePassword = async (payload: IUser, userPass: TChangePassword) => {
   return null;
 };
 
+const forgetPassword = async (email: string) => {
+  const isUserExist = await User.findOne({ email });
+  if (!isUserExist) {
+    throw new AppError(status.NOT_FOUND, 'user not found');
+  }
+
+  const isDeleted = isUserExist?.isDeleted;
+  if (isDeleted === true) {
+    throw new AppError(status.FORBIDDEN, 'user is deleted');
+  }
+  const userStatus = isUserExist?.status;
+
+  if (userStatus === 'blocked') {
+    throw new AppError(status.FORBIDDEN, 'user is blocked');
+  }
+
+  //generate access token:
+  const jwtPayload = {
+    email: isUserExist?.email,
+    role: isUserExist?.role,
+  };
+
+  //generate access token:
+  const resetToken = createToken(
+    jwtPayload,
+    config.jwt_secret as string,
+    config.jwt_expiration as string,
+  );
+
+  const resetLink = `${config.reset_pass_ui_link}?email=${email}&token=${resetToken}`;
+
+  sendMail(isUserExist.email, resetLink);
+};
+
+const resetPassword = async (payload: TResetPassword, token: string) => {
+  const isUserExist = await User.findOne({ email: payload.email });
+  if (!isUserExist) {
+    throw new AppError(status.NOT_FOUND, 'user not found');
+  }
+
+  const isDeleted = isUserExist?.isDeleted;
+  if (isDeleted === true) {
+    throw new AppError(status.FORBIDDEN, 'user is deleted');
+  }
+  const userStatus = isUserExist?.status;
+
+  if (userStatus === 'blocked') {
+    throw new AppError(status.FORBIDDEN, 'user is blocked');
+  }
+
+  if (!token) {
+    throw new AppError(status.UNAUTHORIZED, 'you are not authorized');
+  }
+
+  //verified token with decode:
+  const decoded = verifyToken(token, config.jwt_secret as string);
+
+  if (payload.email !== decoded.email) {
+    throw new AppError(status.FORBIDDEN, 'you are forbidden');
+  }
+
+  //encrypted new password:
+  const newHasPassword = await bcrypt.hash(
+    payload.newPassword,
+    Number(config.bcrypt_salt_round),
+  );
+
+  await User.findOneAndUpdate(
+    {
+      email: decoded.email,
+      role: decoded.role,
+    },
+    {
+      password: newHasPassword,
+      passwordChangeAt: new Date(),
+    },
+  );
+
+  return null;
+};
+
 export const AuthService = {
   loginUser,
   registerUser,
   changePassword,
   refreshToken,
+  forgetPassword,
+  resetPassword,
 };
