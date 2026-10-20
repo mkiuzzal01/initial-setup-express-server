@@ -32,3 +32,4 @@ export const userValidation = {
   userValidationSchema,
   updateUserValidationSchema,
 };
+// Validate optional user profile fields
