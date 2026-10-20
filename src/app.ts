@@ -30,6 +30,7 @@ app.get('/test', (req: Request, res: Response) => {
   res.send(req);
 });
 
-// notFound pending
+app.use(globalErrorHandler);
+app.use(notFound);
 
 export default app;
