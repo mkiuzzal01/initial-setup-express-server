@@ -44,3 +44,4 @@ export const authValidation = {
   forgetPasswordValidationSchema,
   resetPasswordValidationSchema,
 };
+// Enforce required auth fields
