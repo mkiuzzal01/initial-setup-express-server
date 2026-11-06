@@ -64,4 +64,3 @@ export const userController = {
   getSingleUser,
   getAllUsers,
 };
-// Align user response format
