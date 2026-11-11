@@ -10,4 +10,3 @@ route.put('/update/:id', userController.updateUser);
 route.delete('/delete/:id', userController.deleteUser);
 
 export const userRoute = route;
-// Verify route middleware chain
