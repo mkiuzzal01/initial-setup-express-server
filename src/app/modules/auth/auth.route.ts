@@ -42,4 +42,3 @@ route.post(
 );
 
 export const authRoute = route;
-// Verify auth route validations
