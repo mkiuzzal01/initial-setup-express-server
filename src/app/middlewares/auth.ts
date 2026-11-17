@@ -60,4 +60,3 @@ export const auth = (...requiredRole: TUserRole[]) => {
     next();
   });
 };
-// Verify role authorization checks
