@@ -67,4 +67,3 @@ const globalErrorHandler: ErrorRequestHandler = (
 };
 
 export default globalErrorHandler;
-// Handle production vs dev stack formatting
