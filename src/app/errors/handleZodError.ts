@@ -18,4 +18,3 @@ const handleZodError = (err: ZodError): TGenericErrorResponse => {
 };
 
 export default handleZodError;
-// Normalize Zod issue paths
